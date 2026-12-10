@@ -1,0 +1,795 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoX - Advanced Stopwatch</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0b0d17;
+  --card: #151827;
+  --panel: #1d2234;
+  --text: #f5f5ff;
+  --muted: #858ba4;
+  --border: #292f45;
+  --accent: #8969ff;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+  min-height: 100vh;
+  padding: 25px 15px;
+  transition: .3s;
+}
+
+.app {
+  max-width: 850px;
+  margin: auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.2);
+}
+
+.header-actions button {
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+  margin-left: 7px;
+}
+
+.timer-card {
+  margin-top: 30px;
+  padding: 40px 20px;
+  text-align: center;
+  border-radius: 25px;
+  background: linear-gradient(145deg,#1b1c32,#111523);
+  border: 1px solid var(--border);
+  box-shadow: 0 15px 50px #0004;
+}
+
+.status {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 30px;
+  background: #32d6a015;
+  color: #32d6a0;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin: 38px 0 15px;
+}
+
+.timer {
+  font-size: clamp(40px,9vw,76px);
+  font-weight: 700;
+  letter-spacing: -4px;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.milliseconds {
+  color: var(--accent);
+  font-size: clamp(24px,5vw,37px);
+}
+
+.last-lap {
+  color: var(--muted);
+  margin: 20px 0 28px;
+  font-size: 13px;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.controls button {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  font-size: 21px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: white;
+}
+
+.controls .start {
+  background: var(--accent);
+  border: none;
+  box-shadow: 0 5px 25px #8969ff55;
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.shortcuts {
+  margin-top: 28px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat, .performance, .history {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 19px;
+}
+
+.stat p {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.stat h2 {
+  font-size: 21px;
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+
+.performance, .history {
+  margin-top: 15px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-heading h3 {
+  font-size: 15px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+#performance {
+  font-size: 10px;
+  color: #32d6a0;
+}
+
+.progress {
+  height: 6px;
+  background: var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+#progressBar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#8969ff,#bd79ff);
+  transition: width .3s;
+}
+
+.history-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.history-actions button, .copy-btn {
+  padding: 9px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.table-heading, .lap-row {
+  display: grid;
+  grid-template-columns: .6fr 1fr 1fr 1fr;
+  gap: 5px;
+  padding: 13px 5px;
+  font-size: 11px;
+}
+
+.table-heading {
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.lap-row {
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+
+.lap-row span:last-child {
+  text-align: right;
+}
+
+.best {
+  color: #32d6a0;
+}
+
+.slowest {
+  color: #ffb65c;
+}
+
+.empty {
+  text-align: center;
+  padding: 35px 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.copy-btn {
+  width: 100%;
+  margin-top: 15px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-top: 30px;
+}
+
+body.light {
+  --bg: #f0f1f8;
+  --card: #fff;
+  --panel: #f0f1f8;
+  --text: #202338;
+  --muted: #777d92;
+  --border: #e1e3ed;
+}
+
+body.light .timer-card {
+  background: linear-gradient(145deg,#fff,#e9e9fa);
+}
+
+@media(max-width:550px) {
+  .stats {
+    grid-template-columns: repeat(2,1fr);
+  }
+
+  .timer-card {
+    padding: 30px 10px;
+  }
+
+  .stat {
+    padding: 14px;
+  }
+
+  .history {
+    padding: 13px;
+  }
+
+  .table-heading, .lap-row {
+    font-size: 10px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <div class="logo">◷ ChronoX</div>
+
+  <div class="header-actions">
+    <button id="themeBtn">☀</button>
+    <button id="fullscreenBtn">⛶</button>
+  </div>
+</header>
+
+<main>
+
+<section class="timer-card">
+
+  <span class="status" id="status">● READY</span>
+
+  <p class="subtitle">ELAPSED TIME</p>
+
+  <div class="timer">
+    <span id="time">00:00:00</span>
+    <span class="milliseconds" id="ms">.000</span>
+  </div>
+
+  <p class="last-lap" id="lastLap">
+    Ready when you are
+  </p>
+
+  <div class="controls">
+    <button id="startBtn" class="start">▶</button>
+    <button id="lapBtn" disabled>⚑</button>
+    <button id="resetBtn">↺</button>
+  </div>
+
+  <p class="shortcuts">
+    SPACE: Start/Pause | L: Lap | R: Reset
+  </p>
+
+</section>
+
+<section class="stats">
+
+  <div class="stat">
+    <p>TOTAL LAPS</p>
+    <h2 id="count">0</h2>
+  </div>
+
+  <div class="stat">
+    <p>BEST LAP</p>
+    <h2 id="best">--:--</h2>
+  </div>
+
+  <div class="stat">
+    <p>AVERAGE</p>
+    <h2 id="average">--:--</h2>
+  </div>
+
+  <div class="stat">
+    <p>SLOWEST</p>
+    <h2 id="slowest">--:--</h2>
+  </div>
+
+</section>
+
+<section class="performance">
+
+  <div class="section-heading">
+    <h3>Lap Performance</h3>
+    <span id="performance">NO DATA</span>
+  </div>
+
+  <div class="progress">
+    <div id="progressBar"></div>
+  </div>
+
+</section>
+
+<section class="history">
+
+  <div class="section-heading">
+
+    <div>
+      <h3>Lap History</h3>
+      <p>Your recorded time intervals</p>
+    </div>
+
+    <div class="history-actions">
+      <button id="exportBtn">↓ CSV</button>
+      <button id="clearBtn">Clear</button>
+    </div>
+
+  </div>
+
+  <div class="table-heading">
+    <span>LAP</span>
+    <span>TIME</span>
+    <span>DIFF</span>
+    <span>TOTAL</span>
+  </div>
+
+  <div id="lapList">
+    <p class="empty">No laps recorded yet.</p>
+  </div>
+
+  <button id="copyBtn" class="copy-btn">
+    Copy Results
+  </button>
+
+</section>
+
+</main>
+
+<footer>
+  CHRONOX · PRECISION TIMEKEEPER · PRO EDITION
+</footer>
+
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let running = false;
+let startTime = 0;
+let elapsed = 0;
+let laps = [];
+let animation;
+
+// Format time
+
+function format(ms) {
+
+  ms = Math.floor(ms);
+
+  let h = Math.floor(ms / 3600000);
+  let m = Math.floor(ms / 60000) % 60;
+  let s = Math.floor(ms / 1000) % 60;
+
+  return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+function short(ms) {
+
+  let m = Math.floor(ms / 60000);
+  let s = Math.floor(ms / 1000) % 60;
+
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function getTime() {
+  return elapsed + (running ? performance.now() - startTime : 0);
+}
+
+// Update stopwatch
+
+function update() {
+
+  let t = getTime();
+
+  $('time').textContent = format(t);
+
+  $('ms').textContent =
+    '.' + String(Math.floor(t % 1000)).padStart(3,'0');
+
+  $('status').textContent =
+    running ? '● RUNNING' :
+    elapsed ? 'Ⅱ PAUSED' : '● READY';
+
+  $('startBtn').textContent = running ? 'Ⅱ' : '▶';
+
+  $('lapBtn').disabled = !running;
+
+  if (running) {
+    animation = requestAnimationFrame(update);
+  }
+}
+
+// Start
+
+function start() {
+
+  if (running) return;
+
+  startTime = performance.now();
+  running = true;
+
+  cancelAnimationFrame(animation);
+  update();
+}
+
+// Pause
+
+function pause() {
+
+  if (!running) return;
+
+  elapsed = getTime();
+  running = false;
+
+  cancelAnimationFrame(animation);
+  update();
+}
+
+// Reset
+
+function reset() {
+
+  running = false;
+
+  cancelAnimationFrame(animation);
+
+  elapsed = 0;
+  startTime = 0;
+  laps = [];
+
+  $('lastLap').textContent = 'Ready when you are';
+
+  renderLaps();
+  renderStats();
+  update();
+}
+
+// Record lap
+
+function recordLap() {
+
+  if (!running) return;
+
+  let current = getTime();
+
+  let previous = laps.length
+    ? laps[laps.length - 1].total : 0;
+
+  let split = current - previous;
+
+  laps.push({
+    split: split,
+    total: current
+  });
+
+  $('lastLap').textContent =
+    'Last lap: ' + short(split);
+
+  renderLaps();
+  renderStats();
+}
+
+// Display laps
+
+function renderLaps() {
+
+  const list = $('lapList');
+
+  if (!laps.length) {
+    list.innerHTML =
+      '<p class="empty">No laps recorded yet.</p>';
+    return;
+  }
+
+  let best = Math.min(...laps.map(l => l.split));
+  let slowest = Math.max(...laps.map(l => l.split));
+
+  list.innerHTML = '';
+
+  [...laps].reverse().forEach((lap, reverseIndex) => {
+
+    let index = laps.length - 1 - reverseIndex;
+
+    let row = document.createElement('div');
+    row.className = 'lap-row';
+
+    let tag =
+      lap.split === best ? 'BEST' :
+      lap.split === slowest && best !== slowest ? 'SLOW' : '';
+
+    let diff = index > 0
+      ? lap.split - laps[index - 1].split : 0;
+
+    row.innerHTML = `
+      <span>LAP ${index + 1}</span>
+
+      <span>
+        ${short(lap.split)}
+        <small class="${tag === 'BEST' ? 'best' : 'slowest'}">
+          ${tag}
+        </small>
+      </span>
+
+      <span class="${diff <= 0 ? 'best' : 'slowest'}">
+        ${index === 0 ? '—' :
+          (diff > 0 ? '+' : '-') + short(Math.abs(diff))}
+      </span>
+
+      <span>${short(lap.total)}</span>
+    `;
+
+    list.appendChild(row);
+  });
+}
+
+// Statistics
+
+function renderStats() {
+
+  $('count').textContent = laps.length;
+
+  if (!laps.length) {
+
+    $('best').textContent = '--:--';
+    $('average').textContent = '--:--';
+    $('slowest').textContent = '--:--';
+
+    $('performance').textContent = 'NO DATA';
+    $('progressBar').style.width = '0%';
+
+    return;
+  }
+
+  let values = laps.map(l => l.split);
+
+  let best = Math.min(...values);
+  let slowest = Math.max(...values);
+
+  let avg =
+    values.reduce((a,b) => a+b,0) / values.length;
+
+  $('best').textContent = short(best);
+  $('average').textContent = short(avg);
+  $('slowest').textContent = short(slowest);
+
+  $('performance').textContent =
+    best < avg ? 'IMPROVING' : 'TRACKING';
+
+  $('progressBar').style.width =
+    (best / slowest * 100) + '%';
+}
+
+// Buttons
+
+$('startBtn').onclick = () => {
+  running ? pause() : start();
+};
+
+$('lapBtn').onclick = recordLap;
+
+$('resetBtn').onclick = reset;
+
+// Clear history
+
+$('clearBtn').onclick = () => {
+
+  laps = [];
+
+  renderLaps();
+  renderStats();
+};
+
+// Theme toggle
+
+$('themeBtn').onclick = () => {
+
+  document.body.classList.toggle('light');
+
+  $('themeBtn').textContent =
+    document.body.classList.contains('light')
+      ? '☾' : '☀';
+};
+
+// Fullscreen
+
+$('fullscreenBtn').onclick = async () => {
+
+  try {
+
+    if (!document.fullscreenElement) {
+      await document.documentElement.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+
+  } catch (error) {
+    alert('Fullscreen unavailable');
+  }
+};
+
+// Keyboard shortcuts
+
+document.addEventListener('keydown', e => {
+
+  if (['INPUT','TEXTAREA'].includes(
+    document.activeElement.tagName
+  )) return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    running ? pause() : start();
+  }
+
+  if (e.key.toLowerCase() === 'l' && running) {
+    recordLap();
+  }
+
+  if (e.key.toLowerCase() === 'r') {
+    reset();
+  }
+
+});
+
+// CSV export
+
+function getCSV() {
+
+  return [
+    'Lap,Split Time (ms),Total Time (ms)',
+
+    ...laps.map((lap,i) =>
+      `${i+1},${Math.round(lap.split)},${Math.round(lap.total)}`
+    )
+
+  ].join('\n');
+}
+
+$('exportBtn').onclick = () => {
+
+  if (!laps.length) {
+    alert('No laps to export!');
+    return;
+  }
+
+  let blob = new Blob([getCSV()], {
+    type: 'text/csv'
+  });
+
+  let url = URL.createObjectURL(blob);
+
+  let a = document.createElement('a');
+
+  a.href = url;
+  a.download = 'ChronoX-Lap-Results.csv';
+  a.click();
+
+  URL.revokeObjectURL(url);
+};
+
+// Copy results
+
+$('copyBtn').onclick = async () => {
+
+  if (!laps.length) {
+    alert('No lap results!');
+    return;
+  }
+
+  try {
+
+    await navigator.clipboard.writeText(getCSV());
+
+    alert('Results copied successfully!');
+
+  } catch {
+    alert('Clipboard access unavailable.');
+  }
+};
+
+// Initialize
+
+update();
+renderStats();
+
+</script>
+
+</body>
+</html>
